@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foi o ping: gerador de desculpas técnicas</title>
+  <meta name="description" content="Desculpas técnicas para quando o jogo fecha, o ping sobe ou você atrasa na call. E status para o Discord.">
+  <meta name="theme-color" content="#AAAAAA">
+  <meta property="og:title" content="Foi o ping">
+  <meta property="og:description" content="Desculpas técnicas para quando o jogo fecha, o ping sobe ou você atrasa na call.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jnetosantana.github.io/foi-o-ping/">
+  <meta property="og:image" content="https://jnetosantana.github.io/foi-o-ping/imagens/capa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="imagens/icone.png">
+  <link rel="preload" href="fonte/foi-o-ping.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body data-modo="desculpa">
+  <header class="barra">
+    <h1>Foi o ping</h1>
+    <nav class="abas" aria-label="O que gerar">
+      <button type="button" data-modo="desculpa" aria-pressed="true">Desculpas</button>
+      <button type="button" data-modo="status" aria-pressed="false">Status do Discord</button>
+    </nav>
+  </header>
+
+  <p class="aviso" id="aviso" hidden></p>
+
+  <main>
+    <section class="camera" aria-label="Você na câmera">
+      <canvas id="cara" width="48" height="52" role="img"></canvas>
+    </section>
+
+    <section class="nivel so-desculpa" aria-labelledby="nivel-titulo">
+      <label id="nivel-titulo" for="nivel">Cara de pau</label>
+      <input type="range" id="nivel" min="1" max="4" step="1" value="1">
+      <output id="nivel-nome" for="nivel"></output>
+    </section>
+
+    <section class="janela" id="janela" aria-label="Resultado">
+      <h2 id="codigo"></h2>
+      <div class="corpo">
+        <p class="texto" id="texto" aria-hidden="true"></p>
+        <p class="resposta so-desculpa" id="resposta" aria-hidden="true"></p>
+        <div class="medida so-desculpa">
+          <span>Chance de colar</span>
+          <span class="medidor" id="medidor" aria-hidden="true"></span>
+          <strong id="chance"></strong>
+        </div>
+        <p class="contagem so-status" id="contagem"></p>
+        <div class="acoes">
+          <button type="button" id="copiar-texto">Copiar texto</button>
+          <button type="button" id="copiar-imagem" class="so-desculpa">Copiar imagem</button>
+          <button type="button" id="copiar-link" class="so-desculpa">Copiar link</button>
+        </div>
+      </div>
+    </section>
+
+    <form class="painel" id="painel">
+      <fieldset class="so-desculpa">
+        <legend>O que aconteceu?</legend>
+        <div class="opcoes" id="situacoes"></div>
+      </fieldset>
+      <fieldset class="so-status">
+        <legend>Como você está?</legend>
+        <div class="opcoes" id="estados"></div>
+      </fieldset>
+      <button type="submit" class="gerar" id="gerar">Outra desculpa</button>
+    </form>
+
+    <p class="so-leitor" id="leitor" role="status"></p>
+  </main>
+
+  <noscript><p class="aviso">Sem JavaScript não tem desculpa. Ative e recarregue a página.</p></noscript>
+
+  <script src="js/desculpas.js"></script>
+  <script src="js/gerador.js"></script>
+  <script src="js/cara.js"></script>
+  <script src="js/imagem.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

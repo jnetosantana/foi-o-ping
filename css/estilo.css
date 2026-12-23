@@ -1,0 +1,260 @@
+/* Regra da casa: só as 16 cores que também estão em js/cara.js, e tamanho de letra em múltiplos
+   de 12px, para cada pixel da fonte cair certinho em pixels da tela. */
+@font-face {
+  font-family: 'Foi o Ping';
+  src: url('../fonte/foi-o-ping.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Foi o Ping';
+  src: url('../fonte/foi-o-ping-negrito.ttf') format('truetype');
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --preto: #000000;
+  --azul: #0000aa;
+  --azul-escuro: #000055;
+  --ciano: #00aaaa;
+  --cinza: #aaaaaa;
+  --chumbo: #555555;
+  --branco: #ffffff;
+  --vermelho: #aa0000;
+  --rosa: #ff5555;
+  --amarelo: #ffff55;
+  --pele: #ffaa55;
+  --madeira: #aa5500;
+  --cerne: #550000;
+  --verde: #00aa00;
+  --px: 3px; /* um "pixel" da interface */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body[data-modo='desculpa'] .so-status,
+body[data-modo='status'] .so-desculpa { display: none; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--azul);
+  color: var(--branco);
+  font: 400 24px/30px 'Foi o Ping', 'Courier New', monospace;
+}
+h1, h2, p, fieldset, legend { margin: 0; padding: 0; border: 0; font: inherit; }
+h1, h2, strong { font-weight: 700; }
+button, input { font: inherit; color: inherit; border-radius: 0; }
+
+:focus-visible { outline: var(--px) solid var(--amarelo); outline-offset: var(--px); }
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Barra de cima */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 36px;
+  padding: 0 24px;
+  background: var(--cinza);
+  color: var(--preto);
+}
+.barra h1 { padding: 9px 0; }
+.abas { display: flex; }
+.abas button {
+  padding: 9px 15px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.abas button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.abas button[aria-pressed='true'] { background: var(--preto); color: var(--branco); text-decoration: none; }
+.abas button:focus-visible { outline-color: var(--azul); outline-offset: calc(var(--px) * -2); }
+
+/* Palco */
+main {
+  display: grid;
+  grid-template-columns: 384px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    'camera janela'
+    'nivel  painel'
+    '.      painel';
+  gap: 30px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 24px 48px;
+}
+.aviso { max-width: 1200px; margin: 0 auto; padding: 24px 24px 0; color: var(--amarelo); }
+.camera { grid-area: camera; }
+.nivel { grid-area: nivel; }
+.janela { grid-area: janela; }
+.painel { grid-area: painel; }
+
+.camera canvas {
+  display: block;
+  width: 384px;
+  height: 416px;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 var(--px) var(--branco), 12px 12px 0 var(--px) var(--preto);
+}
+
+/* A régua de cara de pau é uma tábua */
+.nivel { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+.nivel output { color: var(--amarelo); text-align: right; }
+.nivel input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.nivel input::-webkit-slider-runnable-track {
+  height: 18px;
+  border: var(--px) solid var(--preto);
+  background: linear-gradient(var(--pele) 3px, var(--madeira) 3px 6px, var(--cerne) 6px 9px, var(--madeira) 9px);
+}
+.nivel input::-moz-range-track {
+  height: 12px;
+  border: var(--px) solid var(--preto);
+  background: linear-gradient(var(--pele) 3px, var(--madeira) 3px 6px, var(--cerne) 6px 9px, var(--madeira) 9px);
+}
+.nivel input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 36px;
+  margin-top: -12px;
+  border: var(--px) solid var(--preto);
+  background: var(--amarelo);
+}
+.nivel input::-moz-range-thumb {
+  width: 18px;
+  height: 30px;
+  border: var(--px) solid var(--preto);
+  border-radius: 0;
+  background: var(--amarelo);
+}
+
+/* A janela de erro */
+.janela {
+  display: flex;
+  flex-direction: column;
+  border: var(--px) solid var(--branco);
+  background: var(--vermelho);
+  box-shadow: 12px 12px 0 var(--preto);
+}
+body[data-modo='status'] .janela { background: var(--azul-escuro); }
+.janela h2 {
+  padding: 6px 18px;
+  background: var(--branco);
+  color: var(--vermelho);
+  overflow-wrap: anywhere;
+}
+body[data-modo='status'] .janela h2 { color: var(--azul-escuro); }
+.corpo { display: flex; flex: 1; flex-direction: column; gap: 18px; padding: 24px 24px 27px; }
+.texto {
+  min-height: 135px; /* três linhas: a janela não pula de tamanho entre uma desculpa e outra */
+  font-size: 36px;
+  line-height: 45px;
+  text-wrap: pretty;
+}
+.resposta { min-height: 60px; color: var(--amarelo); }
+.medida { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 15px; margin-top: auto; }
+.medidor { display: flex; gap: var(--px); }
+.medidor i { width: 9px; height: 21px; background: var(--cerne); }
+.medidor i.cheio { background: var(--branco); }
+.contagem { margin-top: auto; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 15px 21px; padding-top: 3px; }
+.acoes button, .gerar {
+  padding: 6px 18px 9px;
+  border: 0;
+  background: var(--cinza);
+  color: var(--preto);
+  box-shadow: 6px 6px 0 var(--preto);
+  cursor: pointer;
+}
+.acoes button:hover { background: var(--branco); }
+.acoes button:active, .gerar:active { transform: translate(6px, 6px); box-shadow: none; }
+
+/* Perguntas */
+.painel { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+.painel fieldset { width: 100%; min-width: 0; }
+.painel legend { margin-bottom: 9px; }
+.opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+#estados { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 540px; }
+.opcoes label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 3px 12px 3px 9px;
+  cursor: pointer;
+}
+.opcoes label:hover { background: var(--azul-escuro); }
+.opcoes label:has(:checked) { background: var(--cinza); color: var(--preto); }
+.opcoes label:has(:focus-visible) { outline: var(--px) solid var(--amarelo); outline-offset: var(--px); }
+.opcoes input {
+  flex: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: var(--px) solid currentColor;
+  outline: 0;
+  cursor: pointer;
+}
+.opcoes input:checked { box-shadow: inset 0 0 0 var(--px) var(--cinza), inset 0 0 0 12px var(--preto); }
+.gerar { padding: 9px 30px 12px; background: var(--amarelo); font-weight: 700; }
+.gerar:hover { background: var(--branco); }
+
+@media (max-width: 1000px) {
+  main { grid-template-columns: 288px minmax(0, 1fr); gap: 30px 36px; }
+  .camera canvas { width: 288px; height: 312px; }
+  .opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nivel { grid-template-columns: 1fr; }
+  .nivel output { grid-row: 3; text-align: left; }
+}
+
+@media (max-width: 760px) {
+  .barra { padding: 0 0 0 16px; gap: 0 12px; }
+  .barra h1 { padding: 9px 0 3px; }
+  .abas { width: calc(100% + 16px); margin-left: -16px; }
+  .abas button { padding: 9px 16px; }
+  main {
+    grid-template-columns: 144px minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'camera nivel' 'janela janela' 'painel painel';
+    gap: 24px 18px;
+    padding: 21px 16px 36px;
+  }
+  .camera canvas { width: 144px; height: 156px; box-shadow: 0 0 0 var(--px) var(--branco); }
+  .aviso { padding: 18px 16px 0; }
+  .nivel { align-content: center; }
+  body[data-modo='status'] .camera { grid-column: 1 / -1; }
+  .janela { box-shadow: 6px 6px 0 var(--preto); margin-right: 6px; }
+  .janela h2 { padding: 6px 12px; }
+  .corpo { padding: 15px 12px 21px; gap: 15px; }
+  .texto { min-height: 150px; font-size: 30px; line-height: 38px; }
+  .acoes button { padding-inline: 12px; }
+  .opcoes { grid-template-columns: max-content minmax(0, 1fr); gap: 3px 9px; }
+  #estados { grid-template-columns: max-content minmax(0, 1fr); }
+  .opcoes label { gap: 9px; padding-inline: 9px; }
+  .painel { gap: 18px; }
+}
+
+@media (max-width: 380px) {
+  .texto { min-height: 120px; font-size: 24px; line-height: 30px; }
+}
