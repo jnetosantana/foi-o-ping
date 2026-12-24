@@ -15,7 +15,7 @@
   let rodada = 0; // cada sorteio novo cancela a animação do anterior
 
   // --- O rosto ---
-  const pincel = $('cara').getContext('2d');
+  const pincel = $('cara').getContext('2d', { willReadFrequently: true });
   const rosto = { boca: 0, piscando: false };
   function pintarRosto() {
     const emStatus = estado.modo === 'status';
@@ -27,6 +27,11 @@
     $('cara').setAttribute('aria-label', emStatus
       ? `Personagem no modo ${STATUS.find((s) => s.id === estado.discord).nome}`
       : `Personagem com fone de ouvido: ${DESCRICOES[estado.nivel]}`);
+  }
+  // Um pulinho de um pixel quando o rosto muda, para dar para sentir a troca.
+  function pular() {
+    if (menosMovimento.matches || !$('cara').animate) return;
+    $('cara').animate([{ transform: 'translateY(calc(var(--p) * 2))' }, { transform: 'translateY(calc(var(--p) * -1))' }, { transform: 'none' }], { duration: 220, easing: 'steps(3, end)' });
   }
   function piscar() {
     setTimeout(() => {
@@ -54,11 +59,34 @@
   }
   criarOpcoes($('situacoes'), 'situacao', SITUACOES, estado.situacao);
   criarOpcoes($('estados'), 'discord', STATUS, estado.discord);
-  for (let i = 0; i < 20; i++) $('medidor').append(document.createElement('i'));
+  for (const { nome } of NIVEIS) {
+    const marca = document.createElement('span');
+    marca.textContent = nome;
+    $('niveis').append(marca);
+  }
+
+  // A madeira da mesa é desenhada uma vez e vira o fundo dela.
+  const tabua = document.createElement('canvas');
+  tabua.width = self.CARA.TABUA.largura;
+  tabua.height = self.CARA.TABUA.altura;
+  self.CARA.desenharTabua(tabua.getContext('2d'));
+  $('mesa').style.backgroundImage = `url(${tabua.toDataURL()})`;
 
   // --- Resultado ---
   const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  const medir = (valor) => [...$('medidor').children].forEach((b, i) => b.classList.toggle('cheio', i < Math.round(valor / 5)));
+  const barras = [...$('sinal').children];
+  const acender = (quantas) => barras.forEach((b, i) => b.classList.toggle('cheia', i < quantas));
+  const barrasDaChance = (chance) => (chance === 0 ? 0 : Math.max(1, Math.round(chance / 20)));
+
+  // O texto inteiro já ocupa o lugar dele; só a parte falada aparece. Assim nenhuma palavra muda de linha no meio.
+  const falado = document.createElement('span');
+  const porFalar = document.createElement('span');
+  porFalar.className = 'por-falar';
+  $('texto').append(falado, porFalar);
+  function falarAte(texto, i) {
+    falado.textContent = texto.slice(0, i);
+    porFalar.textContent = texto.slice(i);
+  }
 
   async function mostrar(novo, { investigar = true } = {}) {
     const minha = ++rodada;
@@ -74,38 +102,43 @@
       ? `${novo.codigo}. ${novo.texto} Se duvidarem, diga: ${novo.resposta} Chance de colar: ${novo.chance}%.`
       : novo.texto;
 
+    $('texto').classList.toggle('longo', novo.texto.length > 70);
+    $('resultado').classList.toggle('pensando', animado);
+
     const revelar = () => {
-      $('resposta').textContent = ehDesculpa ? `Se duvidarem, diga: ${novo.resposta}` : '';
-      $('chance').textContent = ehDesculpa ? `${novo.chance}%` : '';
-      medir(ehDesculpa ? novo.chance : 0);
+      $('resultado').classList.remove('pensando');
+      if (!ehDesculpa) return;
+      acender(barrasDaChance(novo.chance));
     };
+    const fala = document.createElement('q');
+    fala.textContent = novo.resposta || '';
+    $('resposta').replaceChildren('Se duvidarem, diga: ', fala);
+    $('chance').textContent = ehDesculpa ? `${novo.chance}% de chance de colar` : '';
 
     if (!animado) {
-      $('texto').textContent = novo.texto;
+      falarAte(novo.texto, novo.texto.length);
       return revelar();
     }
 
-    $('resposta').textContent = '';
-    $('chance').textContent = '';
-    medir(0);
+    falarAte(novo.texto, 0);
+    acender(0);
     if (ehDesculpa && investigar) {
       $('codigo').textContent = INVESTIGACOES[Math.floor(Math.random() * INVESTIGACOES.length)];
-      $('texto').textContent = '';
       for (let i = 1; i <= 10; i++) {
         await espera(50);
         if (minha !== rodada) return;
-        medir(i * 10);
+        acender(i % 6); // procurando sinal
       }
-      medir(0);
+      acender(0);
       $('codigo').textContent = novo.codigo;
     }
 
     // Fala a desculpa: três letras por vez, mexendo a boca.
     for (let i = 0; i < novo.texto.length; i += 3) {
-      $('texto').textContent = novo.texto.slice(0, i + 3);
+      falarAte(novo.texto, i + 3);
       rosto.boca = [1, 2, 1, 0][(i / 3) % 4];
       pintarRosto();
-      await espera(28);
+      await espera(24);
       if (minha !== rodada) return;
     }
     rosto.boca = 0;
@@ -119,22 +152,28 @@
     mostrar(estado.modo === 'desculpa' ? G.sortearDesculpa(estado.situacao, estado.nivel) : G.sortearStatus(estado.discord), opcoes);
   }
 
-  // No celular as perguntas ficam embaixo: volta para a janela quando ela sair da tela.
-  function voltarParaJanela() {
-    if ($('janela').getBoundingClientRect().top < 0) {
-      $('janela').scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: 'start' });
+  // Em tela baixa o resultado pode ter ficado para cima: volta para ele quando sair da tela.
+  function voltarParaResultado() {
+    if ($('resultado').getBoundingClientRect().top < 0) {
+      $('resultado').scrollIntoView({ behavior: menosMovimento.matches ? 'auto' : 'smooth', block: 'start' });
     }
   }
 
   function atualizarControles() {
+    const ehDesculpa = estado.modo === 'desculpa';
     document.body.dataset.modo = estado.modo;
     for (const b of document.querySelectorAll('.abas button')) b.setAttribute('aria-pressed', String(b.dataset.modo === estado.modo));
     $('nivel').value = estado.nivel + 1;
     $('nivel').setAttribute('aria-valuetext', NIVEIS[estado.nivel].nome);
-    $('nivel-nome').textContent = NIVEIS[estado.nivel].nome;
+    [...$('niveis').children].forEach((marca, i) => marca.classList.toggle('atual', i === estado.nivel));
     for (const campo of document.querySelectorAll('[name=situacao]')) campo.checked = campo.value === estado.situacao;
-    $('gerar').textContent = estado.modo === 'desculpa' ? 'Outra desculpa' : 'Outro status';
-    $('copiar-texto').textContent = estado.modo === 'desculpa' ? 'Copiar texto' : 'Copiar status';
+    $('gerar').textContent = ehDesculpa ? 'Outra desculpa' : 'Outro status';
+    $('copiar-texto').textContent = ehDesculpa ? 'Copiar texto' : 'Copiar status';
+
+    const { niveis, estados } = self.CARA.FUNDOS;
+    const fundo = ehDesculpa ? niveis[estado.nivel] : estados[estado.discord];
+    document.documentElement.style.setProperty('--fundo', fundo);
+    document.querySelector('meta[name=theme-color]').content = fundo;
   }
 
   // --- Eventos ---
@@ -143,23 +182,34 @@
     if (!modo || modo === estado.modo) return;
     estado.modo = modo;
     atualizarControles();
+    pular();
     gerar({ investigar: false });
   });
-  $('nivel').addEventListener('input', (e) => {
-    estado.nivel = Number(e.target.value) - 1;
+  function mudarNivel(nivel) {
+    if (nivel === estado.nivel) return;
+    estado.nivel = nivel;
     atualizarControles();
+    pular();
+    gerar({ investigar: false });
+  }
+  $('nivel').addEventListener('input', (e) => mudarNivel(Number(e.target.value) - 1));
+  $('niveis').addEventListener('click', (e) => {
+    const i = [...$('niveis').children].indexOf(e.target);
+    if (i >= 0) mudarNivel(i);
+  });
+  $('situacoes').addEventListener('change', (e) => {
+    estado.situacao = e.target.value;
+    gerar();
+  });
+  $('estados').addEventListener('change', (e) => {
+    estado.discord = e.target.value;
+    atualizarControles();
+    pular();
     gerar({ investigar: false });
   });
-  $('painel').addEventListener('change', (e) => {
-    if (e.target.name === 'situacao') estado.situacao = e.target.value;
-    if (e.target.name === 'discord') estado.discord = e.target.value;
+  $('gerar').addEventListener('click', () => {
     gerar();
-    voltarParaJanela();
-  });
-  $('painel').addEventListener('submit', (e) => {
-    e.preventDefault();
-    gerar();
-    voltarParaJanela();
+    voltarParaResultado();
   });
 
   // --- Copiar ---
@@ -170,10 +220,12 @@
       botao.style.minWidth = `${botao.offsetWidth}px`;
     } else clearTimeout(prazos.get(botao));
     botao.textContent = recado;
+    botao.classList.toggle('deu', !recado.startsWith('Não'));
     $('leitor').textContent = recado;
     prazos.set(botao, setTimeout(() => {
       botao.textContent = botao.id === 'copiar-texto' ? (estado.modo === 'desculpa' ? 'Copiar texto' : 'Copiar status') : botao.dataset.nome;
       botao.style.minWidth = '';
+      botao.classList.remove('deu');
       prazos.delete(botao);
     }, 1800));
   }
@@ -199,13 +251,13 @@
     const botao = e.currentTarget;
     const { tipo, codigo, texto } = estado.atual;
     const deu = await copiar(tipo === 'desculpa' ? `\`${codigo}\` ${texto}` : texto);
-    avisarNoBotao(botao, deu ? 'Copiado' : 'Não deu. Selecione e copie');
+    avisarNoBotao(botao, deu ? 'Copiado' : 'Não deu certo');
   });
 
   $('copiar-link').addEventListener('click', async (e) => {
     const botao = e.currentTarget;
     const deu = await copiar(`${location.href.split('#')[0]}#${estado.atual.protocolo}`);
-    avisarNoBotao(botao, deu ? 'Copiado' : 'Não deu para copiar');
+    avisarNoBotao(botao, deu ? 'Copiado' : 'Não deu certo');
   });
 
   $('copiar-imagem').addEventListener('click', async (e) => {
@@ -224,7 +276,7 @@
         link.download = `foi-o-ping-${desculpa.protocolo}.png`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-        avisarNoBotao(botao, 'Imagem baixada');
+        avisarNoBotao(botao, 'Baixada');
       } catch {
         avisarNoBotao(botao, 'Não deu certo');
       }
@@ -241,7 +293,7 @@
     }
     Object.assign(estado, { modo: 'desculpa', situacao: recebida.situacao, nivel: recebida.nivel });
     atualizarControles();
-    $('aviso').textContent = 'Te mandaram esta desculpa. O sistema analisou e confirma: a culpa não é da pessoa.';
+    $('aviso').textContent = 'Te mandaram esta desculpa. O sistema confirma: a culpa não é da pessoa.';
     $('aviso').hidden = false;
     mostrar(recebida, { investigar: false });
     return true;

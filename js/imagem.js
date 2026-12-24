@@ -1,8 +1,11 @@
-// Monta a imagem de 1200 x 630 para colar no grupo.
+// Monta a imagem de 1200 x 630 para colar no grupo: a mesma cena da página, parada.
 (function (raiz) {
   'use strict';
-  const { COR, desenhar, LARGURA, ALTURA } = raiz.CARA;
-  const FONTE = '"Foi o Ping"';
+  const { COR, FUNDOS, TABUA, desenhar, desenharTabua, LARGURA, ALTURA } = raiz.CARA;
+  const LETRA = 'Grandstander';
+  const PONTO = '"Foi o Ping"';
+  const P = 9; // um pixel do desenho
+  const MESA = 504; // altura em que a mesa começa
 
   function quebrar(ctx, texto, largura) {
     const linhas = [''];
@@ -14,58 +17,72 @@
     return linhas;
   }
 
+  function emPixels(largura, altura, pintar) {
+    const tela = document.createElement('canvas');
+    tela.width = largura;
+    tela.height = altura;
+    pintar(tela.getContext('2d', { willReadFrequently: true }));
+    return tela;
+  }
+
   async function montar(desculpa, nomeDoNivel) {
-    await Promise.all([document.fonts.load(`24px ${FONTE}`), document.fonts.load(`700 24px ${FONTE}`)]);
+    await Promise.all([`600 24px ${LETRA}`, `800 24px ${LETRA}`, `24px ${PONTO}`].map((f) => document.fonts.load(f)));
     const tela = document.createElement('canvas');
     tela.width = 1200;
     tela.height = 630;
     const ctx = tela.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    ctx.textBaseline = 'alphabetic';
     const caixa = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-    const escrever = (t, x, y, tamanho, cor, peso = 400) => { ctx.font = `${peso} ${tamanho}px ${FONTE}`; ctx.fillStyle = cor; ctx.fillText(t, x, y); };
+    const escrever = (t, x, y, fonte, cor = COR.tinta) => { ctx.font = fonte; ctx.fillStyle = cor; ctx.fillText(t, x, y); };
 
-    caixa(0, 0, 1200, 630, COR.azul);
+    // Cena
+    caixa(0, 0, 1200, 630, FUNDOS.niveis[desculpa.nivel]);
+    const rosto = emPixels(LARGURA, ALTURA, (c) => desenhar(c, { nivel: desculpa.nivel }));
+    ctx.drawImage(rosto, 18, MESA - 54 * P, LARGURA * P, ALTURA * P);
+    const tabua = emPixels(TABUA.largura, TABUA.altura, desenharTabua);
+    ctx.drawImage(tabua, 0, MESA, TABUA.largura * P, TABUA.altura * P);
 
-    const rosto = document.createElement('canvas');
-    rosto.width = LARGURA;
-    rosto.height = ALTURA;
-    desenhar(rosto.getContext('2d'), { nivel: desculpa.nivel });
-    caixa(60, 72, 342, 370, COR.preto);
-    caixa(45, 57, 342, 370, COR.branco);
-    ctx.drawImage(rosto, 48, 60, LARGURA * 7, ALTURA * 7);
-    escrever('Cara de pau:', 48, 492, 24, COR.branco);
-    escrever(nomeDoNivel, 48, 531, 36, COR.amarelo);
+    // Código e chance de colar
+    const x = 510;
+    const w = 640;
+    ctx.font = `24px ${PONTO}`;
+    const larguraDoCodigo = Math.ceil(ctx.measureText(desculpa.codigo).width) + 24;
+    caixa(x, 48, larguraDoCodigo, 40, COR.tinta);
+    escrever(desculpa.codigo, x + 12, 76, `24px ${PONTO}`, COR.branco);
+    const cheias = desculpa.chance === 0 ? 0 : Math.max(1, Math.round(desculpa.chance / 20));
+    const xs = x + larguraDoCodigo + 18;
+    for (let i = 0; i < 5; i++) {
+      const h = 8 + i * 4;
+      caixa(xs + i * 12, 81 - h, 8, h, i < cheias ? COR.tinta : 'rgb(255 255 255 / 0.5)');
+    }
+    ctx.font = `600 22px ${LETRA}`;
+    const chance = `${desculpa.chance}% de chance de colar`;
+    const cabe = xs + 70 + ctx.measureText(chance).width <= x + w;
+    escrever(cabe ? chance : `${desculpa.chance}% de chance`, xs + 70, 78, `600 22px ${LETRA}`);
 
-    const x = 435;
-    const w = 705;
-    caixa(x + 15, 72, w, 486, COR.preto);
-    caixa(x, 57, w, 486, COR.branco);
-    caixa(x + 3, 111, w - 6, 429, COR.vermelho);
-    escrever(desculpa.codigo, x + 24, 96, 36, COR.vermelho, 700);
+    // A resposta fica presa embaixo e a desculpa usa a maior letra que couber no que sobrou.
+    ctx.font = `600 25px ${LETRA}`;
+    const resposta = quebrar(ctx, `Se duvidarem, diga: “${desculpa.resposta}”`, w);
+    const topoDaResposta = MESA - 40 - (resposta.length - 1) * 33;
+    resposta.forEach((l, i) => escrever(l, x, topoDaResposta + i * 33, `600 25px ${LETRA}`));
 
-    // O texto usa o maior tamanho que ainda deixa espaço para a resposta.
-    let tamanho = 84;
+    const topo = 112;
+    const espaco = topoDaResposta - 46 - topo;
+    let tamanho = 74;
     let linhas;
     do {
-      tamanho -= 12;
-      ctx.font = `${tamanho}px ${FONTE}`;
-      linhas = quebrar(ctx, desculpa.texto, w - 60);
-    } while (linhas.length * tamanho * 1.25 > 240 && tamanho > 24);
-    linhas.forEach((l, i) => escrever(l, x + 27, 120 + tamanho * 1.05 + i * tamanho * 1.25, tamanho, COR.branco));
+      tamanho -= 2;
+      ctx.font = `800 ${tamanho}px ${LETRA}`;
+      linhas = quebrar(ctx, desculpa.texto, w);
+    } while (linhas.length * tamanho * 1.1 > espaco && tamanho > 30);
+    linhas.forEach((l, i) => escrever(l, x, topo + tamanho * (0.86 + i * 1.1), `800 ${tamanho}px ${LETRA}`));
 
-    ctx.font = `24px ${FONTE}`;
-    const resposta = quebrar(ctx, `Se duvidarem, diga: ${desculpa.resposta}`, w - 60);
-    resposta.forEach((l, i) => escrever(l, x + 27, 462 - (resposta.length - 1 - i) * 30, 24, COR.amarelo));
-
-    escrever('Chance de colar', x + 27, 516, 24, COR.branco);
-    const cheios = Math.round(desculpa.chance / 5);
-    for (let i = 0; i < 20; i++) caixa(x + 225 + i * 15, 498, 12, 21, i < cheios ? COR.branco : COR.cerne);
-    escrever(`${desculpa.chance}%`, x + 540, 516, 24, COR.branco, 700);
-
-    escrever('Foi o ping', 48, 603, 36, COR.branco, 700);
+    // Na mesa: o nível e de onde veio
+    escrever('Cara de pau:', 48, 590, `600 26px ${LETRA}`);
+    const depois = 48 + ctx.measureText('Cara de pau: ').width;
+    escrever(nomeDoNivel, depois, 590, `800 26px ${LETRA}`);
     ctx.textAlign = 'right';
-    escrever(desculpa.protocolo, x + w, 600, 24, COR.cinza);
+    escrever('Foi o ping', x + w, 590, `800 30px ${LETRA}`);
     return tela;
   }
 

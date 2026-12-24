@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Foi o ping: gerador de desculpas técnicas</title>
   <meta name="description" content="Desculpas técnicas para quando o jogo fecha, o ping sobe ou você atrasa na call. E status para o Discord.">
-  <meta name="theme-color" content="#AAAAAA">
+  <meta name="theme-color" content="#8FD0F5">
   <meta property="og:title" content="Foi o ping">
   <meta property="og:description" content="Desculpas técnicas para quando o jogo fecha, o ping sobe ou você atrasa na call.">
   <meta property="og:type" content="website">
@@ -15,11 +15,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="imagens/icone.png">
-  <link rel="preload" href="fonte/foi-o-ping.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonte/grandstander.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body data-modo="desculpa">
-  <header class="barra">
+  <header class="topo">
     <h1>Foi o ping</h1>
     <nav class="abas" aria-label="O que gerar">
       <button type="button" data-modo="desculpa" aria-pressed="true">Desculpas</button>
@@ -27,49 +27,56 @@
     </nav>
   </header>
 
-  <p class="aviso" id="aviso" hidden></p>
-
   <main>
-    <section class="camera" aria-label="Você na câmera">
-      <canvas id="cara" width="48" height="52" role="img"></canvas>
-    </section>
+    <div class="cena">
+      <canvas id="cara" width="52" height="56" role="img"></canvas>
+    </div>
 
-    <section class="nivel so-desculpa" aria-labelledby="nivel-titulo">
-      <label id="nivel-titulo" for="nivel">Cara de pau</label>
-      <input type="range" id="nivel" min="1" max="4" step="1" value="1">
-      <output id="nivel-nome" for="nivel"></output>
-    </section>
-
-    <section class="janela" id="janela" aria-label="Resultado">
-      <h2 id="codigo"></h2>
-      <div class="corpo">
-        <p class="texto" id="texto" aria-hidden="true"></p>
-        <p class="resposta so-desculpa" id="resposta" aria-hidden="true"></p>
-        <div class="medida so-desculpa">
-          <span>Chance de colar</span>
-          <span class="medidor" id="medidor" aria-hidden="true"></span>
-          <strong id="chance"></strong>
-        </div>
-        <p class="contagem so-status" id="contagem"></p>
-        <div class="acoes">
-          <button type="button" id="copiar-texto">Copiar texto</button>
-          <button type="button" id="copiar-imagem" class="so-desculpa">Copiar imagem</button>
-          <button type="button" id="copiar-link" class="so-desculpa">Copiar link</button>
+    <!-- A mesa é o controle: no modo desculpa, a régua de cara de pau; no modo status, como você está. -->
+    <section class="mesa" id="mesa" aria-label="Ajustes do personagem">
+      <div class="mesa-dentro so-desculpa">
+        <label class="mesa-titulo" for="nivel">Cara de pau</label>
+        <div class="regua">
+          <input type="range" id="nivel" min="1" max="4" step="1" value="1">
+          <div class="niveis" id="niveis" aria-hidden="true"></div>
         </div>
       </div>
+      <fieldset class="mesa-dentro so-status" id="estados-caixa">
+        <legend class="so-leitor">Como você está?</legend>
+        <span class="mesa-titulo" aria-hidden="true">Como você está?</span>
+        <div class="estados" id="estados"></div>
+      </fieldset>
     </section>
 
-    <form class="painel" id="painel">
-      <fieldset class="so-desculpa">
-        <legend>O que aconteceu?</legend>
-        <div class="opcoes" id="situacoes"></div>
-      </fieldset>
-      <fieldset class="so-status">
-        <legend>Como você está?</legend>
-        <div class="opcoes" id="estados"></div>
-      </fieldset>
-      <button type="submit" class="gerar" id="gerar">Outra desculpa</button>
-    </form>
+    <div class="conteudo">
+      <form id="painel" class="so-desculpa">
+        <fieldset>
+          <legend>O que aconteceu?</legend>
+          <div class="opcoes" id="situacoes"></div>
+        </fieldset>
+      </form>
+
+      <section class="resultado" id="resultado" aria-label="Resultado">
+        <p class="aviso" id="aviso" hidden></p>
+        <div class="cabeca">
+          <h2 class="codigo" id="codigo"></h2>
+          <p class="medida so-desculpa" aria-hidden="true">
+            <span class="sinal" id="sinal"><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="chance"></span>
+          </p>
+          <p class="medida so-status" id="contagem"></p>
+        </div>
+        <p class="texto" id="texto" aria-hidden="true"></p>
+        <p class="resposta so-desculpa" id="resposta" aria-hidden="true"></p>
+      </section>
+
+      <div class="acoes">
+        <button type="button" class="gerar" id="gerar">Outra desculpa</button>
+        <button type="button" id="copiar-texto">Copiar texto</button>
+        <button type="button" id="copiar-imagem" class="so-desculpa">Copiar imagem</button>
+        <button type="button" id="copiar-link" class="so-desculpa">Copiar link</button>
+      </div>
+    </div>
 
     <p class="so-leitor" id="leitor" role="status"></p>
   </main>

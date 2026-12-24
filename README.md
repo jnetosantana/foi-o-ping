@@ -9,7 +9,7 @@ Gerador de desculpas técnicas para quando o jogo fecha, o ping sobe ou você at
 ## Como usar
 
 1. Escolha o que aconteceu: o jogo fechou, deu lag, atrasei na call, joguei mal, não respondi ou preciso sair.
-2. Ajuste a cara de pau. Ela vai de "Quase verdade" a "Madeira maciça", e o seu rosto acompanha.
+2. Ajuste a cara de pau na mesa de madeira. Ela vai de "Quase verdade" a "Madeira maciça", e o seu rosto e a cor da página acompanham.
 3. Copie o texto, a imagem ou o link e mande no grupo.
 
 Toda desculpa vem com a chance de colar e com o que responder se alguém duvidar. Quem abre o link vê exatamente a mesma desculpa, confirmada pelo sistema.
@@ -17,9 +17,9 @@ Toda desculpa vem com a chance de colar e com o que responder se alguém duvidar
 ## O que tem por trás
 
 - **Nenhuma biblioteca.** HTML, CSS e JavaScript puros. Não tem servidor, cadastro nem rastreamento, e nada do que você faz sai do navegador.
-- **Fonte própria.** As letras foram desenhadas pixel por pixel em [`fonte/letras.js`](fonte/letras.js), e [`fonte/montar.js`](fonte/montar.js) escreve o arquivo TrueType byte por byte.
-- **16 cores.** O site inteiro usa só 16 das 64 cores da placa de vídeo EGA, de 1984.
-- **Personagem em código.** Os quatro estágios de madeira e as expressões do modo Discord são desenhados numa tela de 48 x 52 pixels, em [`js/cara.js`](js/cara.js).
+- **Uma cena só.** O personagem, a mesa e o texto dividem a mesma página, e a cor do fundo muda com o nível, como a cor do ping: azul, verde, amarelo e coral.
+- **Fonte própria nos códigos de erro.** As letras foram desenhadas pixel por pixel em [`fonte/letras.js`](fonte/letras.js), e [`fonte/montar.js`](fonte/montar.js) escreve o arquivo TrueType byte por byte. O resto do texto usa a [Grandstander](https://github.com/Etcetera-Type-Co/Grandstander), guardada aqui mesmo com a [licença livre dela](fonte/grandstander-licenca.txt).
+- **Personagem em código.** Os quatro estágios de madeira, as expressões do modo Discord e a própria mesa são desenhados pixel a pixel com 16 cores, em [`js/cara.js`](js/cara.js).
 - **Link sem banco de dados.** Um código como `lag-3-3-0000a1` guarda a situação, o nível, a frase e a semente do sorteio. Com ele, qualquer navegador remonta a mesma desculpa.
 - **Alguns erros são reais.** `ERR_GFX_STATE`, `0x887A0006` e `0xC0000005` existem. `ERR_POMBO_NA_FIBRA`, por enquanto, não.
 
