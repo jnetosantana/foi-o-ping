@@ -80,3 +80,21 @@ test('não há desculpa nem código repetido', () => {
   assert.equal(new Set(textos).size, textos.length);
   assert.equal(new Set(codigos).size, codigos.length);
 });
+
+test('links antigos continuam abrindo a mesma desculpa', () => {
+  const antigos = {
+    'crash-1-1-0000a1': 'ERR_GFX_STATE', 'lag-3-3-0000a1': 'ERR_POMBO_NA_FIBRA', 'atraso-4-4-k9x2f1': 'ERR_CAPIVARA',
+    'mal-2-3-0000a1': 'ERR_MAO_FRIA', 'mudo-3-1-0000a1': 'ERR_ESCUTA_ATIVA', 'sair-4-2-0000a1': 'ERR_IDENTIDADE_SECRETA',
+  };
+  for (const [protocolo, codigo] of Object.entries(antigos)) assert.equal(G.lerProtocolo(protocolo).codigo, codigo, protocolo);
+});
+
+test('código, desculpa e resposta cabem na página e na imagem', () => {
+  for (const [id, n, i] of todasAsDesculpas())
+    for (const semente of SEMENTES) {
+      const d = G.montarDesculpa(id, n, i, semente);
+      assert.ok(d.codigo.length <= 26, `${d.protocolo}: ${d.codigo}`);
+      assert.ok(d.texto.length <= 115, `${d.protocolo}: ${d.texto}`);
+      assert.ok(d.resposta.length <= 85, `${d.protocolo}: ${d.resposta}`);
+    }
+});

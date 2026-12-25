@@ -1,6 +1,6 @@
 # Foi o ping
 
-Gerador de desculpas técnicas para quando o jogo fecha, o ping sobe ou você atrasa na call. Também faz status para o Discord.
+Gerador de desculpas técnicas para quando o jogo fecha, o ping sobe ou você fura o rolê. Também faz status para o Discord.
 
 **[Abrir o Foi o ping](https://jnetosantana.github.io/foi-o-ping/)**
 
@@ -8,7 +8,7 @@ Gerador de desculpas técnicas para quando o jogo fecha, o ping sobe ou você at
 
 ## Como usar
 
-1. Escolha o que aconteceu: o jogo fechou, deu lag, atrasei na call, joguei mal, não respondi ou preciso sair.
+1. Escolha o que aconteceu: o jogo fechou, deu lag, atrasei na call, joguei mal, não respondi, preciso sair, câmera desligada, não entreguei, te devo um Pix ou furei o rolê.
 2. Ajuste a cara de pau na mesa de madeira. Ela vai de "Quase verdade" a "Madeira maciça", e o seu rosto e a cor da página acompanham.
 3. Copie o texto, a imagem ou o link e mande no grupo.
 
@@ -21,11 +21,11 @@ Toda desculpa vem com a chance de colar e com o que responder se alguém duvidar
 - **Fonte própria nos códigos de erro.** As letras foram desenhadas pixel por pixel em [`fonte/letras.js`](fonte/letras.js), e [`fonte/montar.js`](fonte/montar.js) escreve o arquivo TrueType byte por byte. O resto do texto usa a [Grandstander](https://github.com/Etcetera-Type-Co/Grandstander), guardada aqui mesmo com a [licença livre dela](fonte/grandstander-licenca.txt).
 - **Personagem em código.** Os quatro estágios de madeira, as expressões do modo Discord e a própria mesa são desenhados pixel a pixel com 16 cores, em [`js/cara.js`](js/cara.js).
 - **Link sem banco de dados.** Um código como `lag-3-3-0000a1` guarda a situação, o nível, a frase e a semente do sorteio. Com ele, qualquer navegador remonta a mesma desculpa.
-- **Alguns erros são reais.** `ERR_GFX_STATE`, `0x887A0006` e `0xC0000005` existem. `ERR_POMBO_NA_FIBRA`, por enquanto, não.
+- **Alguns erros são reais.** `ERR_GFX_STATE`, `0x887A0006`, `0x800F081F` e `CE-108255-1` existem. `ERR_POMBO_NA_FIBRA`, por enquanto, não.
 
 ## Mande a sua desculpa
 
-São 96 desculpas e 40 status, todos em [`js/desculpas.js`](js/desculpas.js). Para adicionar uma, coloque no **fim** da lista do nível certo, para não mudar os links já compartilhados:
+São 800 desculpas e 140 status, todos em [`js/desculpas.js`](js/desculpas.js). Para adicionar uma, coloque no **fim** da lista do nível certo, para não mudar os links já compartilhados:
 
 ```js
 { c: 'ERR_POMBO_NA_FIBRA', t: 'Um pombo pousou na fibra. Estou esperando ele terminar.', r: 'Terminar o quê, eu não perguntei.' },

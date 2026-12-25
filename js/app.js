@@ -9,6 +9,9 @@
   const INVESTIGACOES = [
     'Interrogando o roteador...', 'Procurando um culpado...', 'Culpando a operadora...', 'Consultando o cabo de rede...',
     'Apagando o histórico...', 'Combinando a versão com o gato...', 'Desconfiando do Wi-Fi...', 'Ensaiando no espelho...',
+    'Perguntando para a capivara...', 'Revisando no VAR...', 'Medindo a aura...', 'Reiniciando a culpa...',
+    'Atualizando: 99%...', 'Lixando a cara de pau...', 'Ligando para o suporte...', 'Escondendo as provas...',
+    'Chamando uma testemunha...', 'Treinando a cara de choro...', 'Procurando o comprovante...', 'Abrindo outro Outlook...',
   ];
 
   const estado = { modo: 'desculpa', situacao: SITUACOES[0].id, nivel: 0, discord: STATUS[0].id, atual: null };
@@ -295,6 +298,9 @@
     atualizarControles();
     $('aviso').textContent = 'Te mandaram esta desculpa. O sistema confirma: a culpa não é da pessoa.';
     $('aviso').hidden = false;
+    // no celular as situações rolam para o lado: deixa a do link à vista
+    const marcada = $('situacoes').querySelector(':checked').parentElement;
+    $('situacoes').scrollLeft = marcada.offsetLeft - $('situacoes').offsetLeft - ($('situacoes').clientWidth - marcada.offsetWidth) / 2;
     mostrar(recebida, { investigar: false });
     return true;
   }
